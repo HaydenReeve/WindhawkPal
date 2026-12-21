@@ -2,7 +2,7 @@
 // the fakes in shim/, and each test feeds events straight to its hooks.
 
 #ifndef MOD_SOURCE
-#define MOD_SOURCE "../mods/replace-start-with-command-palette.wh.cpp"
+#define MOD_SOURCE "../src/replace-start-with-command-palette.wh.cpp"
 #endif
 #include MOD_SOURCE
 

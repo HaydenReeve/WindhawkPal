@@ -24,7 +24,7 @@ The stock Start Menu still opens with `Ctrl+Esc` or the taskbar's Start button.
 
 Releases are tags on `main`, and the mod's `@version` reads the last release, listed on the [releases page](https://github.com/HaydenReeve/WindhawkPal/releases).
 
-Clone the repository, or download the source of a release. The mod is the `.wh.cpp` file in [`mods/`](mods/), and it installs through the Windhawk UI or the Windhawk CLI.
+Clone the repository, or download the source of a release. The mod is the `.wh.cpp` file in [`src/`](src/), and it installs through the Windhawk UI or the Windhawk CLI. Releases up to v1.1.0 keep the file in `mods/`, so use that path in the CLI command below.
 
 ### Windhawk UI
 
@@ -37,7 +37,7 @@ Clone the repository, or download the source of a release. The mod is the `.wh.c
 Run the command from an elevated shell in the repository root, with Windhawk's install folder on `PATH`.
 
 ```powershell
-windhawk-cli mod install --file mods\replace-start-with-command-palette.wh.cpp
+windhawk-cli mod install --file src\replace-start-with-command-palette.wh.cpp
 ```
 
 The mod starts working at once, with no Explorer restart.
@@ -146,6 +146,17 @@ The unit tests compile the mod source against fake Windhawk headers and drive it
 The script uses Windhawk's bundled clang when Windhawk has it, and otherwise `clang++` on `PATH`. GitHub Actions runs the tests on every push and pull request.
 
 The repository's leak guard blocks commits and pushes that hold personal or machine-specific data, and its `pre-push` hook runs the tests after the scan. Set it up once in each clone, as the [hooks README](.githooks/README.md) describes.
+
+## Layout
+
+Windhawk loads a mod from any path, so the layout has no host exception.
+
+- `src/`: the mod source.
+- `tests/`: the unit tests, the fake Windhawk headers in `tests/shim/`, and the `run.ps1` runner.
+- `tests/build/`: the test build output, ignored by git.
+- `assets/readme/`: the README diagrams.
+- `.githooks/`: the leak guard hooks.
+- `.github/`: the unit test workflow.
 
 ## Licence
 
