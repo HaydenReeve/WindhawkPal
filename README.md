@@ -156,7 +156,7 @@ Windhawk loads a mod from any path, so the layout has no host exception.
 - `tests/build/`: the test build output, ignored by git.
 - `assets/readme/`: the README diagrams.
 - `.githooks/`: the leak guard hooks.
-- `.github/`: the unit test workflow.
+- `.github/`: the unit test workflow and the pull request template.
 
 ## Licence
 
