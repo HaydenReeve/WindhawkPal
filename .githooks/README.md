@@ -8,14 +8,14 @@ Each finding prints only its rule and location. A `credential` finding names the
 | --- | --- |
 | `profile-path` | User profile paths on Windows, macOS, and Linux |
 | `drive-path` | Any drive-rooted path |
-| `email` | Email addresses, except `noreply` addresses |
+| `email` | Email addresses, except `noreply` addresses and the GitHub support address that Dependabot signs with |
 | `identity` | The current username, computer name, git `user.name` and each word of three or more characters in it, and `user.email`, in any case |
 | `denylist` | Terms from your private denylist file, in any case |
 | `credential` | Secrets, through [gitleaks](https://github.com/gitleaks/gitleaks) |
 
 ## Setup
 
-The guard needs PowerShell 7 (`pwsh`) and `gitleaks` on `PATH`. While `gitleaks` or the denylist is missing, it blocks every commit and push.
+The guard needs PowerShell 7 (`pwsh`), Git 2.41 or later, and `gitleaks` on `PATH`. While `gitleaks` or the denylist is missing, it blocks every commit and push.
 
 Run these once in each clone.
 
