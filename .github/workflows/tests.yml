@@ -1,23 +1,45 @@
 name: Tests
 
 on:
-  push:
   pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+## A newer push to a pull request cancels the older run. The newest run then writes the comment.
+concurrency:
+  group: unit-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   unit:
     name: Unit tests
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: msys2/setup-msys2@v2
+      ## The check compares the pull request's merge commit with its first parent.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Install a compiler
         id: msys2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
           msystem: CLANG64
           install: mingw-w64-clang-x86_64-clang
-      - name: Put clang on PATH
+
+      - name: Put the compiler on the path
         shell: pwsh
         run: Add-Content $env:GITHUB_PATH "${{ steps.msys2.outputs.msys2-location }}\clang64\bin"
-      - name: Run unit tests
-        shell: pwsh
-        run: ./tests/run.ps1
+
+      ## Runs after a failed setup step too, so the comment says that the tests didn't start.
+      - name: Check
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/unit-tests
