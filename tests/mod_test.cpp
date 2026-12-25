@@ -84,12 +84,19 @@ int SentDowns(WORD vk) {
 bool Tapped() { return PostedCount(kMsgTap) > 0; }
 int MasksSent() { return SentDowns(kMaskKey); }
 
+// Types a B and checks that the focused window gets it at once, with no second
+// copy replayed later.
+bool TypingGoesStraightThrough() {
+    bool passed = Key('B', false) == 0 && Key('B', true) == 0;
+    Flush();
+    return passed && SentDowns('B') == 0;
+}
+
 void PlainTapSummonsAndMasksStart() {
     Reset();
     Press(VK_LWIN);
     CHECK(Tapped());
     CHECK(MasksSent() == 1);
-    CHECK(g_buffering);
 }
 
 void HeldKeyRepeatsKeepTheTap() {
@@ -187,7 +194,7 @@ void GuardKeepsWinVWhenItsReleaseBounces() {
     CHECK(KeyAt(5421, VK_LWIN, true) == 0);
     PostPendingAction();
     CHECK(!Tapped());
-    CHECK(!g_buffering);
+    CHECK(TypingGoesStraightThrough());
     CHECK(MasksSent() == 1);
 }
 
@@ -215,7 +222,7 @@ void GuardKeepsWinVStraightAfterATap() {
     CHECK(KeyAt(1300, VK_LWIN, true) == 0);
     PostPendingAction();
     CHECK(!Tapped());
-    CHECK(!g_buffering);
+    CHECK(TypingGoesStraightThrough());
 }
 
 void GuardActsOnTwoTapsPastTheWindow() {
@@ -261,7 +268,7 @@ void TapWithPaletteInFrontCloses() {
     Press(VK_LWIN);
     CHECK(PostedCount(kMsgClose) == 1);
     CHECK(!Tapped());
-    CHECK(!g_buffering);
+    CHECK(TypingGoesStraightThrough());
 }
 
 void TypedKeysWaitForThePalette() {
@@ -273,7 +280,7 @@ void TypedKeysWaitForThePalette() {
     CHECK(fake::sent.empty());
     Flush();
     CHECK(SentDowns('A') == 1);
-    CHECK(!g_buffering);
+    CHECK(TypingGoesStraightThrough());
 }
 
 void EnterWaitsForTheResults() {
@@ -286,8 +293,8 @@ void EnterWaitsForTheResults() {
     Flush();
     CHECK(SentDowns('A') == 1);
     CHECK(SentDowns(VK_RETURN) == 0);
-    CHECK(g_enterWait);
-    FlushAll();
+    // A click ends the wait.
+    OnMouseButton(false);
     CHECK(SentDowns(VK_RETURN) == 1);
     CHECK(SentDowns('B') == 1);
 }
@@ -317,7 +324,7 @@ void DesktopSwitchReleasesReplayedKeys() {
     CHECK(fake::sent.size() == 1);
     CHECK(fake::sent[0].ki.wVk == 'A');
     CHECK(fake::sent[0].ki.dwFlags & KEYEVENTF_KEYUP);
-    CHECK(!g_buffering);
+    CHECK(TypingGoesStraightThrough());
 }
 
 int main() {
