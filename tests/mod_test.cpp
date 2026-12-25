@@ -306,7 +306,7 @@ void UnicodeTextReplaysItsCharacter() {
 }
 
 void DesktopSwitchReleasesReplayedKeys() {
-    CHECK(!std::getenv("GITHUB_ACTIONS"));
+    CHECK(!getenv("GITHUB_ACTIONS"));
     Reset();
     Press(VK_LWIN);
     Key('A', false);
