@@ -18,10 +18,10 @@ Tap the Win key and PowerToys Command Palette opens in place of Start.
 Start's search runs on Windows Search, which is slow. Most of the menu is space you never use. Command Palette ranks apps well, and
 extensions such as Everything make file search excellent.
 
-This mod sends a lone Win key tap to Command Palette, and a second tap closes
-it. Keys you type straight after the tap go into the search box, as they do in
-Start. Win+key shortcuts and the Start button work as usual, and disabling the
-mod brings the stock Start Menu back.
+This mod opens Command Palette when you tap the Win key on its own, and a
+second tap closes it. Keys you type straight after the tap go into the search
+box, as they do in Start. Win+key shortcuts and the Start button work as usual,
+and disabling the mod brings the stock Start Menu back.
 
 A tap still counts while you hold a key pressed before it, such as a
 push-to-talk key. Ctrl, Alt, and Shift are the exception, and releasing Win
@@ -31,10 +31,10 @@ In the settings, you can pick a palette page to open or a command to run.
 
 For a keyboard whose Win switch bounces, turn on the bounce guard. A Win press
 that starts within 80 ms of a Win release then counts as part of the press
-before it, and a tap waits 80 ms after the release before it acts. Every Win press
-and release still reaches Windows, so Win shortcuts work as usual.
+before it. The tap's action also waits 80 ms after the release. Every Win
+press and release still reaches Windows, so Win shortcuts work as usual.
 
-Command Palette must be running for a tap to open it.
+A tap opens Command Palette only while the palette is running.
 
 ## How it works
 
@@ -42,8 +42,8 @@ The mod runs in Windhawk's UI access process, so it also works while an
 elevated window has focus.
 
 A low-level keyboard hook decides when a Win press is a tap. On a tap, the hook
-sends an unassigned key before Windows sees the Win release, so the Start Menu
-stays shut. The mod then opens the palette or runs the command.
+sends an unassigned key before Windows sees the Win release. The Start Menu
+therefore stays shut. The mod then opens the palette or runs the command.
 
 While Windhawk's UI access process is stopped, the Win key opens the Start Menu.
 
@@ -90,8 +90,9 @@ The mod does nothing while Sticky Keys is on.
 - bounceGuard: off
   $name: Bounce guard
   $description: >-
-    For a Win switch that bounces, a Win press within 80 ms of a Win release
-    counts as part of the press before it, and a tap waits 80 ms before it acts
+    For a Win switch that bounces. With it on, a Win press within 80 ms of a Win
+    release counts as part of the press before it. A tap also waits 80 ms before
+    it acts
   $options:
   - off: Off
   - on: On
@@ -129,7 +130,7 @@ constexpr UINT kSettleMs = 50;
 // How long Enter waits after the typed text, so the results can update.
 constexpr UINT kEnterDelayMs = 150;
 
-// With the bounce guard on, a Win press that starts this soon after a Win
+// With the bounce guard on, a Win press that starts within this time of a Win
 // release continues the press before it, and a tap's action waits this long.
 constexpr UINT kMergeMs = 80;
 
@@ -563,8 +564,8 @@ LRESULT CALLBACK KeyboardProc(int code, WPARAM wParam, LPARAM lParam) {
     }
 
     if (g_buffering) {
-        // Keys held since before the tap pass through, so a push-to-talk
-        // release reaches its app straight away.
+        // Keys held since before the tap pass through. A push-to-talk release
+        // therefore reaches its app straight away.
         if (initialDown) {
             g_heldKey[vk] = true;
         }
@@ -606,7 +607,7 @@ LRESULT CALLBACK KeyboardProc(int code, WPARAM wParam, LPARAM lParam) {
                     OnTap();
                 }
             } else if (g_settings.bounceGuard && !g_pressHadInput) {
-                // Windows sees a bounce after a chord as a lone Win press.
+                // Windows sees a bounce after a chord as a Win press on its own.
                 SendMaskKey();
             }
         }
@@ -617,8 +618,8 @@ LRESULT CALLBACK KeyboardProc(int code, WPARAM wParam, LPARAM lParam) {
 
 void OnMouseButton(bool wheel) {
     if (g_winDown) {
-        // Windows opens Start when Win is released after only a click, so the
-        // mask key keeps it shut.
+        // Windows opens Start when Win is released after only a click. The
+        // mask key therefore keeps it shut.
         if (!g_chord) {
             SendMaskKey();
         }
