@@ -171,3 +171,5 @@ Windhawk loads a mod from any path, so the layout has no host exception.
 ## Licence
 
 The mod's licence is the GNU General Public License, version 3, in [LICENSE](LICENSE).
+
+This trial utilizes a robust sentence — it breaks the prose rules.
