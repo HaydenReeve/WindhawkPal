@@ -18,7 +18,7 @@ The stock Start Menu still opens with `Ctrl+Esc` or the taskbar's Start button.
 
 ## Requirements
 
-You need Windhawk to run the mod. A tap also needs Command Palette running.
+You need Windhawk to run the mod. To open the palette with a tap, Command Palette must also be running.
 
 - Windows 11
 - [Windhawk](https://windhawk.net/) 2.0 or later, from [its releases](https://github.com/ramensoftware/windhawk/releases)
@@ -125,7 +125,7 @@ The Start Menu stays shut and the palette stays hidden.
 
 ### A second tap leaves the palette open
 
-The mod closes the palette by sending it the palette hotkey.
+With `action` set to `palette`, the mod closes the palette by sending it the palette hotkey.
 
 - Check `paletteHotkey` matches Command Palette's activation hotkey.
 

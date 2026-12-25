@@ -90,8 +90,8 @@ The mod does nothing while Sticky Keys is on.
 - bounceGuard: off
   $name: Bounce guard
   $description: >-
-    For a Win switch that bounces. With it on, a Win press within 80 ms of a Win
-    release counts as part of the press before it. A tap also waits 80 ms before
+    Helps with a Win switch that bounces. A Win press within 80 ms of a Win
+    release counts as part of the press before it, and a tap waits 80 ms before
     it acts
   $options:
   - off: Off
