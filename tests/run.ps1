@@ -18,7 +18,7 @@ $exe = Join-Path $build 'mod_test.exe'
 
 $defines = $Source ? @("-DMOD_SOURCE=`"$((Resolve-Path $Source).Path -replace '\\', '/')`"") : @()
 & $clang -std=c++20 -Wall -I (Join-Path $tests 'shim') @defines `
-    (Join-Path $tests 'mod_test.cpp') -o $exe -static -lshell32 -lole32
+(Join-Path $tests 'mod_test.cpp') -o $exe -static -lshell32 -lole32
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 & $exe
