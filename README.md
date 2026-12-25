@@ -10,11 +10,15 @@ Start's search runs on Windows Search, which is slow. Most of the menu is pins a
 
 ![A Win tap opens Command Palette, Win+E runs as usual, a Win tap while a push-to-talk key is held still opens the palette, and a second tap closes it](assets/readme/win-press.svg)
 
-Your Win+key shortcuts keep working. Keys you type straight after the tap go into the palette's search box, even before the palette has finished appearing. A key you already hold when you press Win, such as push-to-talk, keeps the tap. Ctrl, Alt, or Shift still held when you release Win makes a shortcut instead. Tap again to close the palette.
+Your Win+key shortcuts keep working. Keys you type straight after the tap go into the palette's search box, even before the palette has finished appearing.
+
+A key you already hold when you press Win, such as push-to-talk, keeps the tap. Ctrl, Alt, or Shift still held when you release Win makes a shortcut instead. Tap again to close the palette.
 
 The stock Start Menu still opens with `Ctrl+Esc` or the taskbar's Start button.
 
 ## Requirements
+
+You need Windhawk to run the mod. To open the palette with a tap, Command Palette must also be running.
 
 - Windows 11
 - [Windhawk](https://windhawk.net/) 2.0 or later, from [its releases](https://github.com/ramensoftware/windhawk/releases)
@@ -27,6 +31,8 @@ Releases are tags on `main`, and the mod's `@version` reads the last release, li
 Clone the repository, or download the source of a release. The mod is the `.wh.cpp` file in [`src/`](src/), and it installs through the Windhawk UI or the Windhawk CLI. Releases up to v1.1.0 keep the file in `mods/`, so use that path in the CLI command below.
 
 ### Windhawk UI
+
+This method uses only the Windhawk window.
 
 1. Create a new mod in Windhawk.
 2. Replace the template with the contents of the mod's `.wh.cpp` file.
@@ -67,11 +73,13 @@ A hotkey's stored form is `[ctrl+][alt+][shift+][win+]<vk>`, with the key's virt
 The mod runs in Windhawk's UI access process, so it also works while an elevated window has focus.
 
 1. **Detect the tap.** A low-level keyboard hook keeps its own key-down table. A new key pressed while Win is down, a mouse click, or a wheel turn makes a chord, which is a Win shortcut and never opens the palette. Repeats of a key held from before the Win press don't count, so a held push-to-talk key keeps the tap. Ctrl, Alt, or Shift still held at the Win release makes a chord too. Left and right Win count alike.
-2. **Mask Start.** On a tap, or a click with Win held, the hook sends an unassigned key before Windows sees the Win release, so the Start Menu stays shut.
+2. **Mask Start.** On a tap, or a click with Win held, the hook sends an unassigned key before Windows sees the Win release. The Start Menu therefore stays shut.
 3. **Summon.** The mod lets Command Palette take the foreground, then signals the palette's show event. With a page hotkey set, it sends that hotkey instead. With `action` set to `command`, it runs the command on its own thread. A tap while the palette is in front sends the palette hotkey, which closes it.
-4. **Buffer and replay.** The hook holds the keys typed after the tap and replays them into the palette when its search box is ready. In the palette, an Enter and the keys after it wait for a short delay, so the results update first. When the palette isn't ready within about half a second, every held key, Enter included, replays to whichever window has focus.
+4. **Buffer and replay.** The hook keeps back the keys typed after the tap and replays them into the palette when its search box is ready. In the palette, an Enter and the keys after it wait for a short delay. This delay lets the results update first. When the palette isn't ready within about half a second, every held key, Enter included, replays to whichever window has focus.
 
 ## Limits
+
+Check these limits when a tap doesn't do what you expect.
 
 - While Sticky Keys is on, the mod does nothing.
 - A tap opens Command Palette only while the palette is running.
@@ -98,7 +106,7 @@ windhawk-cli mod config set local@replace-start-with-command-palette loggingEnab
 
 | Log line | Meaning |
 | --- | --- |
-| `Keyboard hook failed: <error>` | The keyboard hook failed to install, so the mod sees no Win taps. |
+| `Keyboard hook failed: <error>` | The keyboard hook failed to install. The mod therefore doesn't see any Win taps. |
 | `Mouse hook failed: <error>` | The mouse hook failed to install, so a Win+click counts as a tap. |
 | `Raw Input registration failed: <error>` | Raw Input failed to register, so a Win+click counts as a tap. Set `mouseInput` to `hook`. |
 | `Command Palette is not running` | A tap found no `Microsoft.CmdPal.UI.exe` process, so typed keys replay to the window with focus. |
@@ -116,6 +124,8 @@ The Start Menu stays shut and the palette stays hidden.
 - With `action` set to `command`, check the `command` setting holds a program, file, folder, or URI, and check the log for `ShellExecute failed`.
 
 ### A second tap leaves the palette open
+
+With `action` set to `palette`, the mod closes the palette by sending it the palette hotkey.
 
 - Check `paletteHotkey` matches Command Palette's activation hotkey.
 
