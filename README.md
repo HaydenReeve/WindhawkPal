@@ -155,7 +155,7 @@ The unit tests compile the mod source against fake Windhawk headers and drive it
 
 The script uses Windhawk's bundled clang when Windhawk has it, and otherwise `clang++` on `PATH`. The `Unit tests` check runs them on every pull request.
 
-The repository's leak guard blocks commits and pushes that hold personal or machine-specific data, and its `pre-push` hook runs the tests after the scan. Set it up once in each clone, as the [hooks README](.githooks/README.md) describes. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, or new text that breaks the prose rules blocks the merge.
+The repository's leak guard blocks commits and pushes that hold personal or machine-specific data, and its `pre-push` hook runs the tests after the scan. Set it up once in each clone, as the [hooks README](.githooks/README.md) describes. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, a new linter finding, or new text that breaks the prose rules blocks the merge.
 
 ## Layout
 
@@ -166,7 +166,7 @@ Windhawk loads a mod from any path, so the layout has no host exception.
 - `tests/build/`: the test build output, ignored by git.
 - `assets/readme/`: the README diagrams.
 - `.githooks/`: the leak guard hooks.
-- `.github/`: the unit test, prose quality, issue prose, leak guard, and Dependabot merge workflows, the versions of the shared checks, and the pull request template.
+- `.github/`: the unit test, code quality, prose quality, issue prose, leak guard, and Dependabot merge workflows, and the versions of the shared checks.
 
 ## Licence
 
