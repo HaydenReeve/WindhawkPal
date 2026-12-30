@@ -5,6 +5,7 @@
 // @version         1.1.0
 // @author          HaydenReeve
 // @github          https://github.com/HaydenReeve
+// @license         AGPL-3.0-only
 // @include         windhawk-mod-uiaccess.exe
 // @compilerOptions -lshell32 -lole32
 // ==/WindhawkMod==
